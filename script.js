@@ -1,5 +1,5 @@
 'use strict';
-const API_BASE = 'http://127.0.0.1:8000';
+const API_BASE = 'https://mansik-santulan-score-kdyw.onrender.com';
 const API_URL = `${API_BASE}/predict`;
 const TIMEOUT_MS = 15000;
 const NUMBERS = ['Age', 'Avg_Daily_Usage_Hours', 'Daily_Unlocks', 'Study_Hours', 'Physical_Activity_Hours', 'Sleep_Hours_Per_Night'];
@@ -195,7 +195,7 @@ function updateLens() {
 const buildPayload = () =>
   Object.fromEntries(names.map((n) => [n, NUMBERS.includes(n) ? Number(value(n)) : value(n)]));
 
-class ApiError extends Error {}
+class ApiError extends Error { }
 
 async function requestPrediction(payload) {
   const controller = new AbortController();
@@ -555,7 +555,7 @@ function applyTheme(mode) {
     themeBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
   }
   if (themeLabel) themeLabel.textContent = isDark ? 'Light' : 'Dark';
-  try { localStorage.setItem('mindscope_theme', mode); } catch (_) {}
+  try { localStorage.setItem('mindscope_theme', mode); } catch (_) { }
 }
 const savedTheme = (() => { try { return localStorage.getItem('mindscope_theme'); } catch (_) { return null; } })();
 applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
@@ -1004,7 +1004,7 @@ if (fillBtn) {
   const blockEvent = (e) => {
     e.preventDefault();
     if (e.clipboardData) {
-      try { e.clipboardData.setData('text/plain', ''); } catch (_) {}
+      try { e.clipboardData.setData('text/plain', ''); } catch (_) { }
     }
     return false;
   };
