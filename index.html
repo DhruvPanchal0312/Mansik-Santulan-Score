@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindScope | Digital wellbeing assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="progress-rail" aria-hidden="true"><div class="progress-rail-bar" id="railBar"></div></div>
+<canvas class="bg-wave-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+<div class="ambient-sweep" aria-hidden="true"></div>
+
+<header class="wrap top" id="top">
+  <a class="brand" href="#top" id="brandHome"><span class="mark" aria-hidden="true"></span>MindScope</a>
+  <div class="top-meta">
+    <button class="nav-home-btn" id="homeBtn" type="button" title="Go to Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5Z"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Toggle light / dark theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      <span id="themeLabel">Dark</span>
+    </button>
+    <span class="top-label">Digital wellbeing assessment</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro" id="heroStage">
+      <div class="intro-left">
+        <div class="eyebrow-tag">
+          <span class="eyebrow-spark" aria-hidden="true">✦</span>
+          <span>ML-POWERED SELF ASSESSMENT</span>
+        </div>
+        <h1>
+          <span class="w-reveal" style="--d:0.04s">A</span>
+          <span class="w-reveal" style="--d:0.09s">closer</span>
+          <span class="w-reveal" style="--d:0.14s">look</span>
+          <span class="w-reveal" style="--d:0.19s">at</span>
+          <span class="w-reveal hero-brush" style="--d:0.25s">your</span>
+          <span class="roller-wrap" style="--d:0.32s">
+            <span class="roller-track" aria-label="everyday habits, screen balance, daily routine">
+              <span>everyday.</span>
+              <span>habits.</span>
+              <span>routine.</span>
+              <span>everyday.</span>
+            </span>
+          </span>
+        </h1>
+      </div>
+
+      <div class="aside">
+        <div class="lens" id="lens" role="img" aria-label="0 of 12 answered"><b id="count">0</b><span>of 12</span></div>
+        <div class="aside-copy">
+          <div class="aside-head">
+            <span class="aside-title">Assessment Progress</span>
+            <span class="aside-pct" id="asidePct">0%</span>
+          </div>
+          <div class="mini-bars" id="asideBars" aria-hidden="true">
+            <span class="mini-bar" data-bar="0"><i></i></span>
+            <span class="mini-bar" data-bar="1"><i></i></span>
+            <span class="mini-bar" data-bar="2"><i></i></span>
+            <span class="mini-bar" data-bar="3"><i></i></span>
+          </div>
+          <p class="aside-hint" id="asideStateText">Share your screen habits, routine and stress level to generate your score.</p>
+          <div class="aside-actions">
+            <button class="link-inline" id="fillSample" type="button">✦ Fill sample values</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  <!-- Continuous kinetic feature marquee -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>01 · PERSONAL PROFILE</span><i>/</i>
+      <span>02 · DIGITAL BEHAVIOUR</span><i>/</i>
+      <span>03 · LIFESTYLE HOURS</span><i>/</i>
+      <span>04 · STRESS INDICATORS</span><i>/</i>
+      <span>12 VALIDATED FEATURES</span><i>/</i>
+      <span>FASTAPI INFERENCE</span><i>/</i>
+      <span>01 · PERSONAL PROFILE</span><i>/</i>
+      <span>02 · DIGITAL BEHAVIOUR</span><i>/</i>
+      <span>03 · LIFESTYLE HOURS</span><i>/</i>
+      <span>04 · STRESS INDICATORS</span><i>/</i>
+      <span>12 VALIDATED FEATURES</span><i>/</i>
+      <span>FASTAPI INFERENCE</span><i>/</i>
+    </div>
+  </div>
+
+  <form id="form" novalidate>
+    <section class="block" data-section="0" aria-labelledby="h1">
+      <div class="head">
+        <div class="head-top"><i>01</i><span class="sec-pill" data-sec-pill="0">0 / 4</span></div>
+        <h2 id="h1">Personal information</h2><p>Who the answers describe.</p>
+      </div>
+      <div class="fields">
+        <label class="field">Age<input name="Age" type="number" min="10" max="120" step="1" placeholder="21"><small>10 to 120 years</small></label>
+        <fieldset class="field"><legend>Gender</legend><div class="seg">
+          <label><input type="radio" name="Gender" value="Male"><span>Male</span></label>
+          <label><input type="radio" name="Gender" value="Female"><span>Female</span></label>
+        </div></fieldset>
+        <div class="field"><label for="country">Country</label>
+          <select id="country" name="Country">
+            <option value="">Choose a country</option>
+            <option>India</option><option>USA</option><option>Canada</option><option>Australia</option><option>UK</option><option>Germany</option><option>Mexico</option><option>Turkey</option><option>France</option><option>Other</option>
+          </select>
+          <small>Where you live now</small>
+        </div>
+        <fieldset class="field"><legend>Academic level</legend><div class="seg">
+          <label><input type="radio" name="Academic_Level" value="High School"><span>High School</span></label>
+          <label><input type="radio" name="Academic_Level" value="Undergraduate"><span>Undergraduate</span></label>
+          <label><input type="radio" name="Academic_Level" value="Graduate"><span>Graduate</span></label>
+        </div></fieldset>
+      </div>
+    </section>
+
+    <section class="block" data-section="1" aria-labelledby="h2">
+      <div class="head">
+        <div class="head-top"><i>02</i><span class="sec-pill" data-sec-pill="1">0 / 4</span></div>
+        <h2 id="h2">Digital behaviour</h2><p>Think of a typical day.</p>
+      </div>
+      <div class="fields">
+        <div class="field"><label for="platform">Most used platform</label>
+          <select id="platform" name="Most_Used_Platform">
+            <option value="">Choose a platform</option>
+            <option>Facebook</option><option>LinkedIn</option><option>Instagram</option><option>Snapchat</option><option>Twitter</option><option>YouTube</option><option>TikTok</option><option>LINE</option><option>KakaoTalk</option><option>VKontakte</option><option>WhatsApp</option><option>WeChat</option>
+          </select>
+        </div>
+        <fieldset class="field"><legend>Purpose of use</legend><div class="seg two">
+          <label><input type="radio" name="Purpose_Of_Use" value="Networking"><span>Networking</span></label>
+          <label><input type="radio" name="Purpose_Of_Use" value="Education"><span>Education</span></label>
+          <label><input type="radio" name="Purpose_Of_Use" value="Entertainment"><span>Entertainment</span></label>
+          <label><input type="radio" name="Purpose_Of_Use" value="News"><span>News</span></label>
+        </div></fieldset>
+        <label class="field">Average daily usage hours<input name="Avg_Daily_Usage_Hours" type="number" min="0" max="24" step="0.5" placeholder="5.0"><small>0 to 24 hours</small></label>
+        <label class="field">Daily unlocks<input name="Daily_Unlocks" type="number" min="0" step="1" placeholder="60"><small>Your phone’s screen time settings may show this</small></label>
+      </div>
+    </section>
+
+    <section class="block" data-section="2" aria-labelledby="h3">
+      <div class="head">
+        <div class="head-top"><i>03</i><span class="sec-pill" data-sec-pill="2">0 / 3</span></div>
+        <h2 id="h3">Lifestyle and routine</h2><p>Hours in an average day.</p>
+      </div>
+      <div class="fields three">
+        <label class="field">Study hours<input name="Study_Hours" type="number" min="0" max="24" step="0.5" placeholder="3.0"><small>0 to 24</small></label>
+        <label class="field">Physical activity hours<input name="Physical_Activity_Hours" type="number" min="0" max="24" step="0.5" placeholder="1"><small>0 to 24</small></label>
+        <label class="field">Sleep hours per night<input name="Sleep_Hours_Per_Night" type="number" min="0" max="24" step="0.5" placeholder="7"><small>0 to 24</small></label>
+      </div>
+    </section>
+
+    <section class="block" data-section="3" aria-labelledby="h4">
+      <div class="head">
+        <div class="head-top"><i>04</i><span class="sec-pill" data-sec-pill="3">0 / 1</span></div>
+        <h2 id="h4">Stress indicators</h2><p>How things feel lately.</p>
+      </div>
+      <div class="fields one">
+        <fieldset class="field"><legend>Stress level</legend><div class="seg">
+          <label><input type="radio" name="Stress_Level" value="Low"><span>Low</span></label>
+          <label><input type="radio" name="Stress_Level" value="Medium"><span>Medium</span></label>
+          <label><input type="radio" name="Stress_Level" value="High"><span>High</span></label>
+          <label><input type="radio" name="Stress_Level" value="Very High"><span>Very High</span></label>
+        </div></fieldset>
+      </div>
+    </section>
+
+    <div class="submit">
+      <p id="status" role="alert"></p>
+      <button class="primary cta-pulse" id="go" type="submit">Generate Prediction</button>
+    </div>
+  </form>
+
+  <section class="result" id="result" hidden tabindex="-1" aria-labelledby="rtitle">
+    <div>
+      <p class="r-kicker">YOUR PREDICTION</p>
+      <h2 id="rtitle">Predicted Mental Health Score</h2>
+      <p id="summary"></p>
+      <div class="result-chips" id="resultChips"></div>
+      <div class="result-actions">
+        <button class="primary cta-pulse" id="again" type="button">Predict Again</button>
+        <div class="result-links">
+          <button class="link" id="resultHomeBtn" type="button">Back to Home</button>
+          <span class="link-sep" aria-hidden="true">·</span>
+          <button class="link" id="clear" type="button">Clear all answers</button>
+        </div>
+      </div>
+    </div>
+    <div class="dial">
+      <div class="ticks" aria-hidden="true"></div>
+      <svg class="dial-arc" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="dialGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#e8602e"/>
+            <stop offset="55%" stop-color="#ff9466"/>
+            <stop offset="100%" stop-color="#10b981"/>
+          </linearGradient>
+        </defs>
+        <circle class="dial-arc-track" cx="100" cy="100" r="76"></circle>
+        <circle class="dial-arc-fill" id="dialArc" cx="100" cy="100" r="76"></circle>
+      </svg>
+      <output id="score"></output>
+    </div>
+    <div class="solutions-wrap" id="solutionsWrap">
+      <div class="solutions-head">
+        <div>
+          <span class="solutions-kicker">PERSONALIZED ACTION PLAN</span>
+          <h3 class="solutions-title">Suggested steps based on your age &amp; routine</h3>
+        </div>
+        <span class="solutions-badge" id="solutionsTag">Tailored to inputs</span>
+      </div>
+      <div class="solutions-grid" id="solutionsGrid"></div>
+    </div>
+    <p class="note">This is a model estimate, not a diagnosis or medical advice. The score’s scale has not been established, so it carries no rating of good or bad. If you are struggling, please talk to a qualified mental health professional.</p>
+  </section>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

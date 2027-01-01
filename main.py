@@ -6,10 +6,19 @@ import uvicorn
 from fastapi import FastAPI
 from pydantic import BaseModel,Field
 from typing import Literal
-
+from fastapi.middleware.cors import CORSMiddleware
 model = joblib.load('Mental_Health_Model.pkl')
 
 app = FastAPI()
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # In production, replace "*" with your frontend URL(s)
+    allow_credentials=False,  # Set to True only if using specific origins (not "*")
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # first pydantic model
 class StudentData(BaseModel):
@@ -19,18 +28,15 @@ class StudentData(BaseModel):
     Academic_Level:              Literal['Undergraduate', 'Graduate', 'High School']
     Most_Used_Platform:          Literal['Facebook', 'LinkedIn', 'Instagram', 'Snapchat', 'Twitter','YouTube', 'TikTok', 'LINE', 'KakaoTalk', 'VKontakte', 'WhatsApp','WeChat']
     Purpose_Of_Use:              Literal['Networking', 'Education', 'Entertainment', 'News']
-    Avg_Daily_Usage_Hours:       float = Field(..., ge=6,le=24)
+    Avg_Daily_Usage_Hours:       float = Field(..., ge=0,le=24)
     Daily_Unlocks:               int = Field(..., ge=0)
-    Study_Hours:                 float =Field(...,ge=4, le=24)
+    Study_Hours:                 float =Field(...,ge=0, le=24)
     Physical_Activity_Hours:     float = Field(..., ge=0, le=24)
     Sleep_Hours_Per_Night:       float = Field(..., ge=0, le=24 )
     Stress_Level:                Literal['Medium', 'Low', 'Very High', 'High']
 
 class PredictionResponse(BaseModel):
     predicted_mental_health_socre:float
-
-
-
 
 
 @app.get('/')
@@ -40,11 +46,11 @@ def greet():
 
 
 top_countries=['Other', 'India', 'USA', 'Canada', 'Australia', 'UK', 'Germany','Mexico', 'Turkey', 'France']
-@app.post('/predict') 
+@app.post('/predict', response_model= PredictionResponse) 
 
 def predict(data: StudentData):
-    country_grp=data.Country if data.Country in top_countries else "other" 
-    input_row=([{
+    country_grp=data.Country if data.Country in top_countries else "Other" 
+    input_row=pd.DataFrame([{
     'Age': data.Age,
     'Gender': data.Gender,
     'Country': data.Country,
@@ -57,11 +63,11 @@ def predict(data: StudentData):
     'Physical_Activity_Hours':data.Physical_Activity_Hours,
     'Sleep_Hours_Per_Night':data.Sleep_Hours_Per_Night,
     'Stress_Level':data.Stress_Level,
-    'group_country':country_grp   
+    'grouped_countries':country_grp   
     }])
 
     prediction=model.predict(input_row)[0]
-
+    return PredictionResponse(predicted_mental_health_socre=round(float(prediction),2))
 
 
 
