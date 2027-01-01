@@ -388,9 +388,10 @@ function showResult(score, payload) {
       `${payload.Stress_Level} stress`
     ];
     chips.innerHTML = '';
-    labels.forEach((txt) => {
+    labels.forEach((txt, idx) => {
       const span = document.createElement('span');
       span.className = 'result-chip';
+      span.style.setProperty('--cd', `${0.08 + idx * 0.055}s`);
       span.textContent = txt;
       chips.appendChild(span);
     });
@@ -421,8 +422,9 @@ function showResult(score, payload) {
 
       const ul = document.createElement('ul');
       ul.className = 'sol-steps';
-      item.steps.forEach((stepText) => {
+      item.steps.forEach((stepText, sIdx) => {
         const li = document.createElement('li');
+        li.style.setProperty('--ld', `${0.24 + idx * 0.09 + sIdx * 0.07}s`);
         li.textContent = stepText;
         ul.appendChild(li);
       });
@@ -577,12 +579,17 @@ if ('IntersectionObserver' in window) {
   blocks.forEach((b) => b.classList.add('is-visible'));
 }
 
-/* One-click unique sample fill */
+/* One-click unique sample fill with staggered cascade animation */
 const fillBtn = $('fillSample');
 if (fillBtn) {
+  let fillTimers = [];
   fillBtn.addEventListener('click', () => {
+    fillTimers.forEach((id) => clearTimeout(id));
+    fillTimers = [];
     const sample = generateUniqueSample();
-    Object.entries(sample).forEach(([k, v]) => {
+    const entries = Object.entries(sample);
+
+    const applyField = (k, v) => {
       const el = control(k);
       if (!el) return;
       if (el.type === 'radio') {
@@ -592,16 +599,65 @@ if (fillBtn) {
         el.value = v;
         el.dispatchEvent(new Event('change', { bubbles: true }));
       }
+      if (['Avg_Daily_Usage_Hours', 'Study_Hours', 'Physical_Activity_Hours', 'Sleep_Hours_Per_Night'].includes(k)) {
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
       setError(k);
-    });
+      const wrap = wrapper(k);
+      if (wrap) {
+        wrap.classList.remove('is-filled-flash');
+        void wrap.offsetWidth;
+        wrap.classList.add('is-filled-flash');
+      }
+      updateLens();
+    };
+
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      entries.forEach(([k, v]) => applyField(k, v));
+    } else {
+      entries.forEach(([k, v], idx) => {
+        const tid = setTimeout(() => applyField(k, v), idx * 35);
+        fillTimers.push(tid);
+      });
+    }
     status.textContent = '';
-    updateLens();
-    ['Avg_Daily_Usage_Hours', 'Study_Hours', 'Physical_Activity_Hours', 'Sleep_Hours_Per_Night'].forEach((n) => {
-      const inp = control(n);
-      if (inp) inp.dispatchEvent(new Event('input', { bubbles: true }));
-    });
   });
 }
+
+/* Magnetic hover pull on primary & nav buttons (desktop) */
+(() => {
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const touchOnly = window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
+  if (reduced || touchOnly) return;
+
+  document.querySelectorAll('#go, #again, #homeBtn, #fillSample, #themeToggle').forEach((btn) => {
+    btn.classList.add('is-magnetic');
+    btn.addEventListener('pointermove', (e) => {
+      const r = btn.getBoundingClientRect();
+      const dx = ((e.clientX - r.left) / r.width - 0.5) * 8;
+      const dy = ((e.clientY - r.top) / r.height - 0.5) * 6;
+      btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+    }, { passive: true });
+    btn.addEventListener('pointerleave', () => {
+      btn.style.transform = '';
+    });
+  });
+})();
+
+/* Scroll-to-Top Floating Button */
+(() => {
+  const fab = $('backToTop');
+  if (!fab) return;
+  const syncFab = () => {
+    fab.classList.toggle('is-shown', window.scrollY > 340);
+  };
+  window.addEventListener('scroll', syncFab, { passive: true });
+  syncFab();
+  fab.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
 
 /* Cursor-reactive outer tick ring on result dial (desktop + mobile touch) */
 (() => {

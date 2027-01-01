@@ -464,6 +464,15 @@ h1 {
   animation: marqueeSlide 30s linear infinite;
 }
 .marquee-track i { font-style: normal; color: var(--primary); }
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+.marquee-track span {
+  transition: color .2s ease;
+}
+.marquee:hover .marquee-track span {
+  color: var(--ink);
+}
 @keyframes marqueeSlide { to { transform: translateX(-50%); } }
 
 /* Bento Form Cards with Cursor Spotlight + Staggered Field Blur Reveal */
@@ -642,6 +651,22 @@ input::placeholder { color: var(--muted); opacity: 0.7; font-weight: 400; }
   background: var(--sec-accent);
   color: #fff;
   box-shadow: 0 2px 10px -2px var(--sec-soft);
+  animation: segPop 280ms var(--ease);
+}
+@keyframes segPop {
+  0% { transform: scale(0.92); }
+  60% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+/* Field cascade fill pulse */
+.field.is-filled-flash :is(input, .trigger, .seg) {
+  animation: fillFlash 520ms var(--ease);
+}
+@keyframes fillFlash {
+  0% { box-shadow: 0 0 0 0 var(--sec-accent); }
+  45% { box-shadow: 0 0 0 4px var(--sec-soft); border-color: var(--sec-accent); }
+  100% { box-shadow: none; }
 }
 .seg input:focus-visible + span { outline: 2px solid var(--sec-accent); outline-offset: 2px; }
 
@@ -762,6 +787,12 @@ input::placeholder { color: var(--muted); opacity: 0.7; font-weight: 400; }
   background: rgba(232, 96, 46, 0.12);
   font: 500 12px/1.2 var(--mono);
   color: #ffedd5;
+  opacity: 0;
+  animation: chipIn 420ms var(--ease) var(--cd, 0s) forwards;
+}
+@keyframes chipIn {
+  from { opacity: 0; transform: translateY(6px) scale(0.94); }
+  to { opacity: 1; transform: none; }
 }
 .result-chip:nth-child(even) {
   border-color: rgba(16, 185, 129, 0.32);
@@ -805,6 +836,20 @@ input::placeholder { color: var(--muted); opacity: 0.7; font-weight: 400; }
   stroke-dasharray: 477.52;
   stroke-dashoffset: 477.52;
   transition: stroke-dashoffset 850ms 120ms var(--ease);
+}
+.dial::before {
+  content: '';
+  position: absolute;
+  width: 68%;
+  height: 68%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 96, 46, 0.18) 0%, rgba(16, 185, 129, 0.08) 55%, transparent 72%);
+  pointer-events: none;
+  animation: dialBreathe 4s ease-in-out infinite;
+}
+@keyframes dialBreathe {
+  0%, 100% { transform: scale(0.94); opacity: 0.7; }
+  50% { transform: scale(1.06); opacity: 1; }
 }
 output {
   font: 800 clamp(54px, 7vw, 90px)/1 var(--sans);
@@ -915,6 +960,8 @@ output {
   font-size: 13.5px;
   line-height: 1.5;
   color: #f1f5f9;
+  opacity: 0;
+  animation: blurUp 420ms var(--ease) var(--ld, 0s) forwards;
 }
 .sol-steps li::before {
   content: '';
@@ -990,6 +1037,46 @@ output {
   .primary { min-width: 0; width: 100%; }
   .seg { flex-wrap: wrap; }
   .seg label { flex-basis: 40%; }
+}
+
+/* Scroll-to-Top Floating Button */
+.scroll-top-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 35;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--primary-100);
+  background: var(--surface);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 12px 28px -10px rgba(17, 24, 39, 0.28);
+  opacity: 0;
+  transform: translateY(14px) scale(0.9);
+  pointer-events: none;
+  transition: opacity .25s ease, transform .25s var(--ease), background .2s ease, color .2s ease, border-color .2s ease;
+}
+.scroll-top-fab.is-shown {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.scroll-top-fab:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  transform: translateY(-3px);
+}
+.scroll-top-fab svg { width: 20px; height: 20px; }
+
+/* Magnetic button smoothing */
+.is-magnetic {
+  transition: transform 200ms var(--ease), box-shadow .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
 }
 
 /* Touch devices: ambient glow shimmer on headings when hover isn't available */
